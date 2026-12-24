@@ -46,6 +46,29 @@
         font-weight:750;padding:14px 26px;border-radius:999px;font-size:18px;box-shadow:0 8px 20px rgba(155,28,44,.25)}
   footer{border-top:1px solid #eadfc8;padding:30px 0;font-size:13px;color:var(--muted);text-align:center}
   footer a{color:var(--pine);font-weight:600;text-decoration:none;margin:0 8px}
+  /* Christmas card hand-raise flow (decision 98, Taylor 2026-12-23) */
+  .flow{background:#fff;border:1px solid #eadfc8;border-radius:var(--radius);padding:26px;box-shadow:0 10px 26px rgba(31,61,43,.08)}
+  .flow h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:var(--pine);line-height:1.2}
+  .flow .hint{color:var(--muted);font-size:15px;margin-top:6px}
+  .choices{display:grid;gap:12px;margin-top:18px}
+  .choice{display:block;width:100%;text-align:left;border:2px solid var(--pine);background:var(--cream);color:var(--pine);border-radius:14px;
+          padding:18px 20px;font:inherit;font-size:19px;font-weight:750;cursor:pointer}
+  .choice small{display:block;font-weight:400;font-size:15px;color:var(--muted);margin-top:2px}
+  .choice:hover,.choice:focus{background:#eef4ef}
+  .field{margin-top:14px}
+  .field label{display:block;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .field input,.field select{width:100%;padding:14px;border-radius:12px;border:1px solid #d9ccb0;background:#fffdf8;font:inherit;font-size:17px}
+  .check{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:15px;line-height:1.45}
+  .check input{width:24px;height:24px;flex:0 0 24px;margin-top:2px}
+  .next{display:block;width:100%;margin-top:20px;background:linear-gradient(135deg,var(--berry2),var(--berry));color:#fff;border:0;border-radius:999px;
+        padding:16px;font:inherit;font-size:18px;font-weight:750;cursor:pointer}
+  .next[disabled]{opacity:.6}
+  .back{background:none;border:0;color:var(--pine);font:inherit;font-weight:600;margin-top:12px;cursor:pointer;text-decoration:underline}
+  .stepcount{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--berry);font-weight:750}
+  .err{color:var(--berry);font-size:15px;margin-top:10px;display:none}
+  .callbar{text-align:center;margin-top:18px;font-size:15px;color:var(--muted)}
+  .callbar a{color:var(--berry);font-weight:750;text-decoration:none}
+  .hp{position:absolute;left:-5000px}
 </style>
 </head>
 <body>
@@ -81,6 +104,70 @@
   </div>
 </section>
 
+
+<section id="hand-raise">
+  <div class="wrap">
+    <div class="flow">
+      <div id="stepPick">
+        <h2>How can Taylor help?</h2>
+        <p class="hint">Three quick steps. No long form.</p>
+        <div class="choices">
+          <button type="button" class="choice" data-path="referral">Introduce someone<small>A friend, neighbor or family member</small></button>
+          <button type="button" class="choice" data-path="self">For my own home<small>Ask about your own home</small></button>
+        </div>
+      </div>
+
+      <div id="step1" style="display:none">
+        <div class="stepcount">Step 1 of 3</div>
+        <h2>Who are you?</h2>
+        <div class="field"><label for="myFirst">Your first name</label><input id="myFirst" autocomplete="given-name" /></div>
+        <div class="field"><label for="myPhone">Your mobile number</label><input id="myPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(559) 555-0123" /></div>
+        <div class="err" id="err1"></div>
+        <button type="button" class="next" data-go="2">Next</button>
+        <button type="button" class="back" data-go="pick">Back</button>
+      </div>
+
+      <div id="step2" style="display:none">
+        <div class="stepcount">Step 2 of 3</div>
+        <div id="step2ref">
+          <h2>Who are you introducing?</h2>
+          <div class="field"><label for="theirFirst">Their first name</label><input id="theirFirst" /></div>
+          <div class="field"><label for="theirAddr">Their address (if you know it)</label><input id="theirAddr" autocomplete="off" /></div>
+          <div class="field"><label for="theirCity">Their city</label><input id="theirCity" autocomplete="off" /></div>
+        </div>
+        <div id="step2self">
+          <h2>Where is your home?</h2>
+          <div class="field"><label for="myAddr">Your home address</label><input id="myAddr" autocomplete="street-address" /></div>
+          <div class="field"><label for="myCity">City</label><input id="myCity" autocomplete="address-level2" /></div>
+        </div>
+        <div class="err" id="err2"></div>
+        <button type="button" class="next" data-go="3">Next</button>
+        <button type="button" class="back" data-go="1">Back</button>
+      </div>
+
+      <div id="step3" style="display:none">
+        <div class="stepcount">Step 3 of 3</div>
+        <h2>Last step</h2>
+        <div class="field"><label for="bestTime">Best time to reach out</label>
+          <select id="bestTime"><option value="">Any time</option><option>Mornings</option><option>Afternoons</option><option>Evenings</option><option>Weekends</option></select></div>
+        <label class="check" id="toldWrap"><input type="checkbox" id="told" /><span id="toldText">I've let them know Taylor will reach out to them.</span></label>
+        <label class="check"><input type="checkbox" id="textOk" /><span id="consentText">Yes, Taylor Gibbs of Solar Power by Taylor may text me at the mobile number I entered. Message and data rates may apply. Reply STOP to opt out. Agreeing is not required.</span></label>
+        <p class="hint" style="margin-top:14px">Want Taylor to look at an electric bill? <a href="sms:+15595534559" style="color:var(--berry);font-weight:600">Text a photo of it to (559) 553-4559</a>.</p>
+        <input class="hp" id="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="err" id="err3"></div>
+        <button type="button" class="next" id="sendBtn">Send to Taylor</button>
+        <button type="button" class="back" data-go="2">Back</button>
+      </div>
+
+      <div id="stepDone" style="display:none;text-align:center">
+        <h2>Thank you — Taylor will text you personally.</h2>
+      </div>
+
+      <div class="callbar">Rather talk now? <a href="tel:+15595534559">Call or text (559) 553-4559</a></div>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <div class="photo" style="max-width:440px;margin:0 auto">
@@ -97,5 +184,77 @@
   <div>Solar Power by Taylor — operated by Praos Services, LLC</div>
   <div style="margin-top:8px"><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
 </footer>
+<script>
+(function(){
+  var SUPA_URL = "https://dgqicfzrrpszzdnlfbbd.supabase.co";
+  var SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRncWljZnpycnBzenpkbmxmYmJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxNjg3NDQsImV4cCI6MjA5Mjc0NDc0NH0.7p6cZ4yG0QafMyNn5gddMODsKyVerUKHAJOLCURwwg8";
+  var path = null;
+  var test = /[?&]test=1/.test(location.search);
+  function $(id){ return document.getElementById(id); }
+  function val(id){ return ($(id).value || '').trim(); }
+  function show(which){
+    ['stepPick','step1','step2','step3','stepDone'].forEach(function(id){ $(id).style.display = 'none'; });
+    $(which === 'pick' ? 'stepPick' : which === 'done' ? 'stepDone' : 'step' + which).style.display = 'block';
+    $('hand-raise').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function err(n, msg){ var e = $('err' + n); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; return !msg; }
+  function digits(s){ var d = String(s||'').replace(/\D/g,''); if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1); return d; }
+  document.querySelectorAll('.choice').forEach(function(b){
+    b.addEventListener('click', function(){
+      path = b.getAttribute('data-path');
+      $('step2ref').style.display = path === 'referral' ? 'block' : 'none';
+      $('step2self').style.display = path === 'self' ? 'block' : 'none';
+      $('toldWrap').style.display = path === 'referral' ? 'flex' : 'none';
+      show(1);
+    });
+  });
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var go = b.getAttribute('data-go');
+      if (go === '2' && b.classList.contains('next')) {
+        if (!val('myFirst')) return err(1, 'Please enter your first name.');
+        if (digits(val('myPhone')).length !== 10) return err(1, 'Please enter a 10-digit mobile number.');
+        err(1, '');
+      }
+      if (go === '3' && b.classList.contains('next')) {
+        if (path === 'referral') {
+          if (!val('theirFirst')) return err(2, 'Please enter their first name.');
+          if (!val('theirAddr') && !val('theirCity')) return err(2, 'Please enter their address, or at least their city.');
+          $('toldText').textContent = "I've let " + val('theirFirst') + " know Taylor will reach out to them.";
+        } else if (!val('myAddr')) return err(2, 'Please enter your home address.');
+        err(2, '');
+      }
+      show(go);
+    });
+  });
+  $('sendBtn').addEventListener('click', async function(){
+    var btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Sending…'; err(3, '');
+    var p = {
+      path: path, test: test, company_website: val('company_website'),
+      my_first_name: val('myFirst'), my_phone: val('myPhone'),
+      their_first_name: path === 'referral' ? val('theirFirst') : null,
+      address: path === 'referral' ? val('theirAddr') : val('myAddr'),
+      city: path === 'referral' ? val('theirCity') : val('myCity'),
+      best_time: val('bestTime'),
+      they_know: path === 'referral' && $('told').checked,
+      text_ok: $('textOk').checked,
+      consent_text: $('textOk').checked ? $('consentText').innerText.replace(/\s+/g,' ').trim() : '',
+      user_agent: navigator.userAgent, page_url: location.href
+    };
+    try {
+      var res = await fetch(SUPA_URL + '/rest/v1/rpc/christmas_card_submit', {
+        method: 'POST',
+        headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p: p })
+      });
+      if (!res.ok) { var j = {}; try { j = await res.json(); } catch(_){} throw new Error(j.message || 'Something went wrong.'); }
+      show('done');
+    } catch (e) {
+      err(3, (e && e.message ? e.message : 'Something went wrong.') + ' You can also call or text (559) 553-4559.');
+      btn.disabled = false; btn.textContent = 'Send to Taylor';
+    }
+  });
+})();
+</script>
 </body>
 </html>
