@@ -34,6 +34,7 @@
   .photo img{display:block;width:100%;height:auto}
   .greet{text-align:center;margin-top:30px}
   .greet p{font-size:clamp(22px,3.4vw,30px);line-height:1.35;font-weight:600;max-width:28ch;margin:0 auto}
+  .greet .note{font-size:18px;line-height:1.6;font-weight:400;max-width:34ch;margin:16px auto 0;color:var(--ink)}
   .sig{margin-top:14px;color:var(--muted);font-size:16px}
   .sig b{color:var(--pine);font-weight:750}
   .divider{text-align:center;color:var(--gold);letter-spacing:14px;font-size:18px;margin:6px 0}
@@ -50,9 +51,9 @@
   .flow{background:#fff;border:1px solid #eadfc8;border-radius:var(--radius);padding:26px;box-shadow:0 10px 26px rgba(31,61,43,.08)}
   .flow h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:var(--pine);line-height:1.2}
   .flow .hint{color:var(--muted);font-size:15px;margin-top:6px}
-  .choices{display:grid;gap:12px;margin-top:18px}
-  .choice{display:block;width:100%;text-align:left;border:2px solid var(--pine);background:var(--cream);color:var(--pine);border-radius:14px;
-          padding:18px 20px;font:inherit;font-size:19px;font-weight:750;cursor:pointer}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice{display:flex;align-items:center;justify-content:center;min-height:110px;width:100%;text-align:center;border:2px solid var(--pine);
+          background:var(--cream);color:var(--pine);border-radius:16px;padding:16px 12px;font:inherit;font-size:19px;font-weight:750;line-height:1.25;cursor:pointer}
   .choice small{display:block;font-weight:400;font-size:15px;color:var(--muted);margin-top:2px}
   .choice:hover,.choice:focus{background:#eef4ef}
   .field{margin-top:14px}
@@ -88,6 +89,7 @@
     </div>
     <div class="greet">
       <p class="serif">“From our home to yours, we pray your Christmas is full of peace and joy.”</p>
+      <p class="note">We wish you and your family every blessing this season. As a family, we're hopeful and excited for the year ahead — and we're excited to now be able to offer the lowest rates in the industry, without compromising one bit on quality.</p>
       <div class="sig">— <b>Taylor &amp; Samantha Gibbs</b>, Tatyana, Elena, Joanna &amp; Gabriel</div>
     </div>
   </div>
@@ -109,11 +111,9 @@
   <div class="wrap">
     <div class="flow">
       <div id="stepPick">
-        <h2>How can Taylor help?</h2>
-        <p class="hint">Three quick steps. No long form.</p>
         <div class="choices">
-          <button type="button" class="choice" data-path="referral">Introduce someone<small>A friend, neighbor or family member</small></button>
-          <button type="button" class="choice" data-path="self">For my own home<small>Ask about your own home</small></button>
+          <button type="button" class="choice" data-path="referral">Refer a friend</button>
+          <button type="button" class="choice" data-path="self">See my new numbers</button>
         </div>
       </div>
 
@@ -130,8 +130,9 @@
       <div id="step2" style="display:none">
         <div class="stepcount">Step 2 of 3</div>
         <div id="step2ref">
-          <h2>Who are you introducing?</h2>
+          <h2>Who are you referring?</h2>
           <div class="field"><label for="theirFirst">Their first name</label><input id="theirFirst" /></div>
+          <div class="field"><label for="theirPhone">Their phone number</label><input id="theirPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="(559) 555-0123" /></div>
           <div class="field"><label for="theirAddr">Their address (if you know it)</label><input id="theirAddr" autocomplete="off" /></div>
           <div class="field"><label for="theirCity">Their city</label><input id="theirCity" autocomplete="off" /></div>
         </div>
@@ -152,7 +153,8 @@
           <select id="bestTime"><option value="">Any time</option><option>Mornings</option><option>Afternoons</option><option>Evenings</option><option>Weekends</option></select></div>
         <label class="check" id="toldWrap"><input type="checkbox" id="told" /><span id="toldText">I've let them know Taylor will reach out to them.</span></label>
         <label class="check"><input type="checkbox" id="textOk" /><span id="consentText">Yes, Taylor Gibbs of Solar Power by Taylor may text me at the mobile number I entered. Message and data rates may apply. Reply STOP to opt out. Agreeing is not required.</span></label>
-        <p class="hint" style="margin-top:14px">Want Taylor to look at an electric bill? <a href="sms:+15595534559" style="color:var(--berry);font-weight:600">Text a photo of it to (559) 553-4559</a>.</p>
+        <div class="field"><label for="bill" id="billLabel">Your electric bill (optional): a photo or PDF</label>
+          <input id="bill" type="file" accept="image/*,application/pdf" /></div>
         <input class="hp" id="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <div class="err" id="err3"></div>
         <button type="button" class="next" id="sendBtn">Send to Taylor</button>
@@ -205,6 +207,7 @@
       $('step2ref').style.display = path === 'referral' ? 'block' : 'none';
       $('step2self').style.display = path === 'self' ? 'block' : 'none';
       $('toldWrap').style.display = path === 'referral' ? 'flex' : 'none';
+      $('billLabel').textContent = path === 'referral' ? 'Their electric bill, if you have it (optional): a photo or PDF' : 'Your electric bill (optional): a photo or PDF';
       show(1);
     });
   });
@@ -219,6 +222,7 @@
       if (go === '3' && b.classList.contains('next')) {
         if (path === 'referral') {
           if (!val('theirFirst')) return err(2, 'Please enter their first name.');
+          if (digits(val('theirPhone')).length !== 10) return err(2, 'Please enter a 10-digit phone number for them.');
           if (!val('theirAddr') && !val('theirCity')) return err(2, 'Please enter their address, or at least their city.');
           $('toldText').textContent = "I've let " + val('theirFirst') + " know Taylor will reach out to them.";
         } else if (!val('myAddr')) return err(2, 'Please enter your home address.');
@@ -229,10 +233,28 @@
   });
   $('sendBtn').addEventListener('click', async function(){
     var btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Sending…'; err(3, '');
+    var billPath = null;
+    var f = $('bill').files && $('bill').files[0];
+    if (f) {
+      if (f.size > 10485760) { err(3, 'That file is over 10 MB. Please pick a smaller photo or PDF.'); btn.disabled = false; btn.textContent = 'Send to Taylor'; return; }
+      try {
+        var up = await fetch(SUPA_URL + '/functions/v1/quarantine-drop', {
+          method: 'POST',
+          headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': f.type || 'application/octet-stream' },
+          body: f
+        });
+        if (!up.ok) throw new Error('upload');
+        billPath = (await up.json()).path;
+      } catch (_) {
+        err(3, 'The bill did not upload. Try again, or send without it.'); btn.disabled = false; btn.textContent = 'Send to Taylor'; return;
+      }
+    }
     var p = {
       path: path, test: test, company_website: val('company_website'),
       my_first_name: val('myFirst'), my_phone: val('myPhone'),
       their_first_name: path === 'referral' ? val('theirFirst') : null,
+      their_phone: path === 'referral' ? val('theirPhone') : null,
+      bill_path: billPath,
       address: path === 'referral' ? val('theirAddr') : val('myAddr'),
       city: path === 'referral' ? val('theirCity') : val('myCity'),
       best_time: val('bestTime'),
