@@ -4,6 +4,10 @@
     {
       "source": "/c/:slug",
       "destination": "/campaign"
+    },
+    {
+      "source": "/christmas/:dealer",
+      "destination": "/christmas"
     }
   ]
 }
