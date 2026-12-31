@@ -192,6 +192,9 @@
   var SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRncWljZnpycnBzenpkbmxmYmJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxNjg3NDQsImV4cCI6MjA5Mjc0NDc0NH0.7p6cZ4yG0QafMyNn5gddMODsKyVerUKHAJOLCURwwg8";
   var path = null;
   var test = /[?&]test=1/.test(location.search);
+  var DEALERS = ['central-valley-energy'];
+  var dealerSeg = (location.pathname.match(/^\/christmas\/([a-z0-9-]+)\/?$/) || [])[1] || '';
+  var dealer = DEALERS.indexOf(dealerSeg) >= 0 ? dealerSeg : null;
   function $(id){ return document.getElementById(id); }
   function val(id){ return ($(id).value || '').trim(); }
   function show(which){
@@ -250,7 +253,7 @@
       }
     }
     var p = {
-      path: path, test: test, company_website: val('company_website'),
+      path: path, test: test, dealer: dealer, company_website: val('company_website'),
       my_first_name: val('myFirst'), my_phone: val('myPhone'),
       their_first_name: path === 'referral' ? val('theirFirst') : null,
       their_phone: path === 'referral' ? val('theirPhone') : null,
