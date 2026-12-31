@@ -152,7 +152,7 @@
         <div class="field"><label for="bestTime">Best time to reach out</label>
           <select id="bestTime"><option value="">Any time</option><option>Mornings</option><option>Afternoons</option><option>Evenings</option><option>Weekends</option></select></div>
         <label class="check" id="toldWrap"><input type="checkbox" id="told" /><span id="toldText">I've let them know Taylor will reach out to them.</span></label>
-        <label class="check"><input type="checkbox" id="textOk" /><span id="consentText">Yes, Taylor Gibbs of Solar Power by Taylor may text me at the mobile number I entered. Message and data rates may apply. Reply STOP to opt out. Agreeing is not required.</span></label>
+        <label class="check"><input type="checkbox" id="textOk" /><span id="consentText">Yes, Taylor Gibbs of <span data-brand>Solar Power by Taylor</span> may text me at the mobile number I entered. Message and data rates may apply. Reply STOP to opt out. Agreeing is not required.</span></label>
         <div class="field"><label for="bill" id="billLabel">Your electric bill (optional): a photo or PDF</label>
           <input id="bill" type="file" accept="image/*,application/pdf" /></div>
         <input class="hp" id="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -176,16 +176,30 @@
       <img src="/images/christmas-couple.jpg" width="395" height="534" alt="Taylor and Samantha Gibbs" />
     </div>
     <div class="contact" style="margin-top:26px">
-      <div class="name serif">Solar Power by Taylor</div>
+      <img id="dealerLogo" width="140" height="150" alt="Central Valley Energy logo" style="display:none;margin:0 auto 10px" />
+      <div class="name serif" data-brand>Solar Power by Taylor</div>
       <a class="call" href="tel:+15595534559">Call or text (559) 553-4559</a>
     </div>
   </div>
 </section>
 
 <footer>
-  <div>Solar Power by Taylor — operated by Praos Services, LLC</div>
+  <div id="footerBrand">Solar Power by Taylor — operated by Praos Services, LLC</div>
   <div style="margin-top:8px"><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
 </footer>
+<script>
+(function(){
+  var BRANDS = { 'central-valley-energy': { name: 'Central Valley Energy', footer: 'Central Valley Energy', logo: true } };
+  var seg = (location.pathname.match(/^\/christmas\/([a-z0-9-]+)\/?$/) || [])[1] || '';
+  var b = BRANDS[seg];
+  if (!b) return;
+  document.title = document.title.replace('Solar Power by Taylor', b.name);
+  var els = document.querySelectorAll('[data-brand]');
+  for (var i = 0; i < els.length; i++) els[i].textContent = b.name;
+  document.getElementById('footerBrand').textContent = b.footer;
+  if (b.logo) { var l = document.getElementById("dealerLogo"); l.src = "/images/cve-logo.png"; l.style.display = "block"; }
+})();
+</script>
 <script>
 (function(){
   var SUPA_URL = "https://dgqicfzrrpszzdnlfbbd.supabase.co";
